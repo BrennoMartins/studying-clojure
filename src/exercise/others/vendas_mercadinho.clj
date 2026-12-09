@@ -104,7 +104,7 @@
 
 ;5. Identificar o produto mais vendido
 ;Considere a quantidade total vendida de cada produto, e não o valor financeiro.
-Laboratório de estruturas de dados.(defn agrupar-itens-vendas-concluidas
+(defn agrupar-itens-vendas-concluidas
   [vendas]
   (->> vendas
        vendas-concluidas

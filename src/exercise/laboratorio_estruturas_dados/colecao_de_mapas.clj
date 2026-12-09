@@ -59,7 +59,6 @@
 ;[{:id 1 :vendedor "Ana" :valor 150.0}
 ; {:id 2 :vendedor "Carlos" :valor 230.0}
 ; ...]
-
 (defn relatorio-venda
   [vendas]
   (map (fn
@@ -95,34 +94,53 @@
 
 ;4. Contabilização
 ;Calcule quantas vendas concluídas cada vendedor realizou.
-
-
-
+(reduce (fn [resultado venda]
+          (if (= :concluida (:status venda))
+            (update resultado (:vendedor venda) (fnil inc 0))
+            resultado))
+        {}
+        vendas)
 
 ;Resultado esperado:
 ;{"Ana" 2
 ; "Carlos" 2
 ; "Marcos" 1}
+
 ;5. Relatório de faturamento por vendedor
 ;Agora calcule o faturamento de cada vendedor, considerando somente vendas concluídas.
-;
 ;Resultado esperado:
 ;[{:vendedor "Ana" :faturamento 350.0}
 ; {:vendedor "Carlos" :faturamento 350.0}
-; {:vendedor "Marcos" :faturamento 310.0}]
+; {:vendedor "Marcos" :faturamento 310.0}
+(defn vendas-por-vendedor
+  [vendas]
+  (map
+    (fn [[chave valor]]
+      {:vendedor chave
+       :faturamento    (->> valor
+                      (map :valor)
+                      (reduce + 0))})
+    (->> vendas
+         (filter #(= (:status %) :concluida))
+         (group-by :vendedor))))
+
+(vendas-por-vendedor vendas)
+
 ;6. Desafio de composição
 ;Crie uma função que retorne o vendedor com maior faturamento.
-;
 ;Se houver empate, retorne todos os vendedores empatados.
-;Como quero que você resolva
-;Não vou indicar antecipadamente quais funções usar em cada desafio. Quero que você decida como percorrer os dados.
-;
-;Uma regra importante: antes de escrever qualquer código, observe a estrutura da coleção e pense no que cada elemento representa.
-;
-;Para cada desafio, vamos fazer code review focado exclusivamente nos problemas, ajustes e melhorias.
-;Vamos começar pelo desafio 1
-;Não precisa resolver os seis de uma vez.
-;
-;Quero que você me envie sua implementação do primeiro desafio. Depois revisamos e avançamos para o segundo.
-;
-;O objetivo não é velocidade, é desenvolver autonomia para olhar uma estrutura de dados e saber como trabalhar com ela.
+(defn define-o-maoir-faturamento
+  [vendas-por-vendedor]
+  (->> vendas-por-vendedor
+       (map :faturamento)
+       (reduce max)))
+
+(defn vendador-com-maior-faturamento
+  [vendas]
+  (when (not-empty vendas)
+    (let [faturamento-por-vendador (vendas-por-vendedor vendas)
+          faturamento-max (define-o-maoir-faturamento faturamento-por-vendador)]
+      (filter #(= faturamento-max (:faturamento %)) faturamento-por-vendador))))
+
+
+(vendador-com-maior-faturamento vendas)
