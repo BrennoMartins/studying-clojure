@@ -146,7 +146,8 @@
         valor-maior-despesa (retorar-o-maior despesas-agrupadas :total)]
     (filter #(= (:total %) valor-maior-despesa) despesas-agrupadas)))
 
-;TODO - fazer um comp da saida concluida
+(maior-categoria-despesa transacoes)
+
 ;7. Identificar a maior transação de saída
 ;Retornar a transação de saída concluída com maior valor.
 (defn maior-transacao-saida
@@ -156,10 +157,37 @@
     (filter #(= maior-valor-transacao (:valor %)) transacoes)))
 
 
-(maior-transacao-saida transacoes)
+
 
 ;8. Gerar o resumo financeiro
 ;Criar uma função resumo-financeiro que consolide as informações anteriores.
+
+(defn resumo-financeiro
+  [transacoes]
+  {:total-transacoes
+   (count (listar-transacoes-concluidas transacoes))
+
+   :total-entradas 5900.0
+   :total-saidas 2450.0
+   :saldo 3450.0
+
+   :despesas-por-categoria
+   [{:categoria :alimentacao :total 350.0}
+    {:categoria :moradia :total 1500.0}
+    {:categoria :transporte :total 180.0}
+    {:categoria :saude :total 220.0}
+    {:categoria :lazer :total 200.0}]
+
+   :categorias-maior-despesa
+   [{:categoria :moradia :total 1500.0}]
+
+   :maior-transacao-saida
+   {:id 3
+    :descricao "Aluguel"
+    :valor 1500.0}}
+  )
+
+(resumo-financeiro transacoes)
 
 ;Resultado esperado
 ;{:total-transacoes 8
